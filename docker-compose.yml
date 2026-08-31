@@ -1,0 +1,43 @@
+services:
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    container_name: project-backend
+
+    env_file:
+      - .env
+
+    expose:
+      - "8000"
+
+    restart: unless-stopped
+
+    networks:
+      - project-network
+
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+
+    container_name: project-nginx
+
+    ports:
+      - "80:80"
+
+    depends_on:
+      - backend
+
+    restart: unless-stopped
+
+    networks:
+      - project-network
+
+
+networks:
+  project-network:
+    driver: bridge

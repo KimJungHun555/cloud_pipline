@@ -1,0 +1,119 @@
+# =========================
+# Environment
+# =========================
+.env
+.env.*
+!.env.example
+
+
+# =========================
+# Python / FastAPI
+# =========================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+
+.venv/
+venv/
+env/
+
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+*.log
+
+
+# =========================
+# Python build
+# =========================
+build/
+dist/
+*.egg-info/
+
+
+# =========================
+# Node / React / Vite
+# =========================
+node_modules/
+frontend/node_modules/
+
+dist/
+frontend/dist/
+
+.vite/
+frontend/.vite/
+
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# =========================
+# IDE
+# =========================
+.idea/
+.vscode/
+
+*.iml
+
+
+# =========================
+# OS
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+
+# =========================
+# Docker
+# =========================
+*.pid
+
+
+# =========================
+# Jenkins
+# =========================
+jenkins_home/
+
+
+# =========================
+# Image RAG
+# =========================
+# 이미지 데이터셋이 너무 크면 Git에서 제외
+backend/images/
+
+# 단, 폴더 구조만 유지하고 싶으면
+# backend/images/*
+# !backend/images/.gitkeep
+
+
+# =========================
+# Models / embeddings / cache
+# =========================
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.pkl
+jenkins
+embeddings/
+vector_store/
+cache/
+
+
+# =========================
+# Temporary files
+# =========================
+tmp/
+temp/
+
+*.tmp
+*.bak
+*.swp
