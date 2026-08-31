@@ -11,10 +11,6 @@ from app.imageRag.schema import (
     ImageSearchResult,
 )
 
-from app.imageRag.service import (
-    analyze_food_image,
-    search_category_images,
-)
 
 
 router = APIRouter(
@@ -56,7 +52,8 @@ async def search_image_rag(
     # 2. 이미지 읽기
     # -----------------------------------------------------
 
-    image_bytes = await file.read()
+    image_bytes = await file.read(10 * 1024 * 1024 + 1)
+    await file.close()
 
     if not image_bytes:
 
@@ -78,6 +75,12 @@ async def search_image_rag(
 
 
     try:
+
+        # Allow local authentication without AWS/OpenAI credentials.
+        from app.config import settings
+        if not settings.OPENAI_API_KEY:
+            raise HTTPException(503, "이미지 분석용 OpenAI API 키가 설정되지 않았습니다.")
+        from app.imageRag.service import analyze_food_image, search_category_images
 
         # -------------------------------------------------
         # 3. OpenAI 이미지 분석
@@ -140,6 +143,9 @@ async def search_image_rag(
             results=results,
         )
 
+
+    except HTTPException:
+        raise
 
     except ValueError as e:
 

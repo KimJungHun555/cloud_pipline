@@ -81,6 +81,7 @@ desktop.ini
 # Jenkins
 # =========================
 jenkins_home/
+.jenkins-compose.override.yml
 
 
 # =========================

@@ -1,12 +1,6 @@
-import axios from "axios";
+import { api } from './client';
 
 
-const api = axios.create({
-    baseURL: "/api",
-    headers: {
-        Accept: "application/json",
-    },
-});
 
 
 export const searchImageRag = async ({

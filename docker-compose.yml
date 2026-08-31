@@ -1,43 +1,63 @@
+# Deployment stack: Jenkins orchestrates these independent containers.
 services:
-
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-food}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-food}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+    networks: [project-network]
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+    networks: [project-network]
   backend:
     build:
       context: ./backend
-      dockerfile: Dockerfile
-
-    container_name: project-backend
-
-    env_file:
-      - .env
-
-    expose:
-      - "8000"
-
+    env_file: .env
+    environment:
+      DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgresql+psycopg://${POSTGRES_USER:-food}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-food}}
+      REDIS_URL: ${COMPOSE_REDIS_URL:-redis://redis:6379/0}
+    expose: ["8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 12
     restart: unless-stopped
-
-    networks:
-      - project-network
-
-
+    networks: [project-network]
   nginx:
     build:
       context: .
       dockerfile: nginx/Dockerfile
-
-    container_name: project-nginx
-
-    ports:
-      - "80:80"
-
+    ports: ["80:80"]
     depends_on:
-      - backend
-
+      backend: { condition: service_healthy }
     restart: unless-stopped
-
-    networks:
-      - project-network
-
-
+    networks: [project-network]
 networks:
   project-network:
     driver: bridge
+volumes:
+  postgres-data:
+  redis-data:
