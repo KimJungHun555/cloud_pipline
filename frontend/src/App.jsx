@@ -95,7 +95,32 @@ export default function App() {
     </aside>
 
     <div className="main-shell">
-      <header className="topbar"><div className="breadcrumb"><button className="icon-button mobile-menu" aria-label="메뉴 열기" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Icon name="menu" /></button><span>워크스페이스</span><span className="slash">/</span><strong>{navigation.find(n => n.id === view).label}</strong></div><div className="header-account"><span className="private-label"><Icon name="lock" size={13} /> 개인 워크스페이스</span><button className="avatar" title={user ? `${user.name} 계정` : '로그인'} onClick={() => setView('account')}>{user ? user.name.slice(0, 1) : <Icon name="user" size={18} />}</button>{user && <button className="text-button logout" onClick={logout} disabled={accountBusy}>로그아웃</button>}</div></header>
+      <header className="topbar">
+        <div className="breadcrumb">
+          <button className="icon-button mobile-menu" aria-label="메뉴 열기" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}><Icon name="menu" /></button>
+          <span>워크스페이스</span><span className="slash">/</span>
+          <strong>{navigation.find(n => n.id === view).label}</strong>
+        </div>
+        <div className="header-account">
+          {user ? (
+            <>
+              <button className="header-profile" onClick={() => setView('account')} title={`${user.name} · ${user.email}`} aria-label={`${user.name}, ${user.email}, 내 계정 보기`}>
+                <span className="avatar" aria-hidden="true">{user.name.slice(0, 1)}</span>
+                <span className="header-identity">
+                  <strong>{user.name}</strong>
+                  <span>{user.email}</span>
+                </span>
+              </button>
+              <button className="text-button logout" onClick={logout} disabled={accountBusy}>로그아웃</button>
+            </>
+          ) : (
+            <>
+              <span className="private-label"><Icon name="lock" size={13} /> 개인 워크스페이스</span>
+              <button className="avatar" aria-label="로그인" onClick={() => setView('account')}><Icon name="user" size={18} /></button>
+            </>
+          )}
+        </div>
+      </header>
       <main>
         {notice && <div className="notice" role="status">{notice}<button className="icon-button" onClick={() => setNotice('')} aria-label="알림 닫기"><Icon name="close" size={16} /></button></div>}
         {view === 'analysis' && <>
